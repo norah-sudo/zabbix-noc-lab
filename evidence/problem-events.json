@@ -1,0 +1,149 @@
+[
+  {
+    "eventid": "30",
+    "triggerid": "25237",
+    "host": "LAB-R2",
+    "name": "NOC: eth1 data-plane interface down",
+    "clock": 1796166080,
+    "ns": 921138010,
+    "recovery_eventid": "34",
+    "recovery_clock": 1796166650,
+    "recovery_ns": 194651359,
+    "acknowledged": true,
+    "updates": [
+      {
+        "clock": 1796166583,
+        "action": 6,
+        "message": "Confirmed eth1 link failure on both routers; management ICMP remains reachable. Restoring R1 eth1."
+      }
+    ]
+  },
+  {
+    "eventid": "31",
+    "triggerid": "25234",
+    "host": "LAB-R1",
+    "name": "NOC: eth1 data-plane interface down",
+    "clock": 1796166107,
+    "ns": 116065334,
+    "recovery_eventid": "32",
+    "recovery_clock": 1796166646,
+    "recovery_ns": 914225775,
+    "acknowledged": true,
+    "updates": [
+      {
+        "clock": 1796166583,
+        "action": 6,
+        "message": "Confirmed eth1 link failure on both routers; management ICMP remains reachable. Restoring R1 eth1."
+      }
+    ]
+  },
+  {
+    "eventid": "33",
+    "triggerid": "25235",
+    "host": "LAB-R1",
+    "name": "NOC: OSPF not FULL while eth1 is up",
+    "clock": 1796166646,
+    "ns": 914225775,
+    "recovery_eventid": "36",
+    "recovery_clock": 1796166677,
+    "recovery_ns": 749603656,
+    "acknowledged": false,
+    "updates": []
+  },
+  {
+    "eventid": "35",
+    "triggerid": "25238",
+    "host": "LAB-R2",
+    "name": "NOC: OSPF not FULL while eth1 is up",
+    "clock": 1796166650,
+    "ns": 194651359,
+    "recovery_eventid": "37",
+    "recovery_clock": 1796166682,
+    "recovery_ns": 84012597,
+    "acknowledged": false,
+    "updates": []
+  },
+  {
+    "eventid": "38",
+    "triggerid": "25234",
+    "host": "LAB-R1",
+    "name": "NOC: eth1 data-plane interface down",
+    "clock": 1796167786,
+    "ns": 900091944,
+    "recovery_eventid": "40",
+    "recovery_clock": 1796167996,
+    "recovery_ns": 994695718,
+    "acknowledged": false,
+    "updates": []
+  },
+  {
+    "eventid": "39",
+    "triggerid": "25237",
+    "host": "LAB-R2",
+    "name": "NOC: eth1 data-plane interface down",
+    "clock": 1796167791,
+    "ns": 78318966,
+    "recovery_eventid": "41",
+    "recovery_clock": 1796168000,
+    "recovery_ns": 224644995,
+    "acknowledged": false,
+    "updates": []
+  },
+  {
+    "eventid": "42",
+    "triggerid": "25235",
+    "host": "LAB-R1",
+    "name": "NOC: OSPF not FULL while eth1 is up",
+    "clock": 1796168417,
+    "ns": 350531354,
+    "recovery_eventid": "44",
+    "recovery_clock": 1796168657,
+    "recovery_ns": 752172021,
+    "acknowledged": true,
+    "updates": [
+      {
+        "clock": 1796168581,
+        "action": 6,
+        "message": "S02 controlled test: OSPF adjacency alerts received on both routers. Restoring OSPF on R1."
+      }
+    ]
+  },
+  {
+    "eventid": "43",
+    "triggerid": "25238",
+    "host": "LAB-R2",
+    "name": "NOC: OSPF not FULL while eth1 is up",
+    "clock": 1796168421,
+    "ns": 531180849,
+    "recovery_eventid": "45",
+    "recovery_clock": 1796168661,
+    "recovery_ns": 929171688,
+    "acknowledged": true,
+    "updates": [
+      {
+        "clock": 1796168581,
+        "action": 6,
+        "message": "S02 controlled test: OSPF adjacency alerts received on both routers. Restoring OSPF on R1."
+      }
+    ]
+  },
+  {
+    "eventid": "46",
+    "triggerid": "25241",
+    "host": "LAB-SERVICE",
+    "name": "NOC: HTTP listener down while host is reachable",
+    "clock": 1796169655,
+    "ns": 360801978,
+    "recovery_eventid": "47",
+    "recovery_clock": 1796169865,
+    "recovery_ns": 203177670,
+    "acknowledged": true,
+    "updates": [
+      {
+        "clock": 1796169806,
+        "action": 6,
+        "message": "S03 controlled test: HTTP listener unavailable while host remains reachable. Restarting the managed HTTP service."
+      }
+    ]
+  }
+]

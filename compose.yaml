@@ -1,0 +1,75 @@
+name: zabbix-noc
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: "no"
+    mem_limit: 512m
+    command: ["postgres", "-c", "shared_buffers=64MB"]
+    environment:
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: $DB_PASSWORD
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix -d zabbix"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks: [backend]
+
+  server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    init: true
+    restart: "no"
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: $DB_PASSWORD
+      ZBX_STARTPOLLERS: "2"
+      ZBX_STARTPINGERS: "1"
+      ZBX_STARTTRAPPERS: "1"
+      ZBX_STARTHTTPPOLLERS: "1"
+      ZBX_STARTDISCOVERERS: "0"
+      ZBX_STARTDBSYNCERS: "1"
+      ZBX_CACHESIZE: "16M"
+    ports:
+      - "127.0.0.1:10051:10051"
+    networks: [backend, lab]
+
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    restart: "no"
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      server:
+        condition: service_started
+    environment:
+      ZBX_SERVER_HOST: server
+      ZBX_SERVER_NAME: Norah NOC Lab
+      DB_SERVER_HOST: postgres
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: $DB_PASSWORD
+      PHP_TZ: Asia/Riyadh
+    ports:
+      - "127.0.0.1:8088:8080"
+    networks: [backend]
+
+volumes:
+  database:
+
+networks:
+  backend:
+  lab:
+    external: true
+    name: $CLAB_NETWORK

@@ -1,0 +1,154 @@
+[
+  {
+    "directory": "S01-byg9PDs4",
+    "files": [
+      {
+        "name": "fault_after_utc.txt",
+        "text": "2026-12-01T23:00:47Z\n"
+      },
+      {
+        "name": "fault_before_utc.txt",
+        "text": "2026-12-01T23:00:47Z\n"
+      },
+      {
+        "name": "fault_exit_code.txt",
+        "text": "0\n"
+      },
+      {
+        "name": "restore_after_utc.txt",
+        "text": "2026-12-01T23:09:51Z\n"
+      },
+      {
+        "name": "restore_before_utc.txt",
+        "text": "2026-12-01T23:09:51Z\n"
+      },
+      {
+        "name": "restore_exit_code.txt",
+        "text": "0\n"
+      }
+    ],
+    "fault_before_epoch": 1796166047,
+    "fault_after_epoch": 1796166047,
+    "restore_before_epoch": 1796166591,
+    "restore_after_epoch": 1796166591
+  },
+  {
+    "directory": "S01-retest-Le12kd63",
+    "files": [
+      {
+        "name": "fault_after_utc.txt",
+        "text": "2026-12-01T23:28:54Z\n"
+      },
+      {
+        "name": "fault_before_utc.txt",
+        "text": "2026-12-01T23:28:54Z\n"
+      },
+      {
+        "name": "fault_exit_code.txt",
+        "text": "0\n"
+      },
+      {
+        "name": "restore_after_utc.txt",
+        "text": "2026-12-01T23:32:35Z\n"
+      },
+      {
+        "name": "restore_before_utc.txt",
+        "text": "2026-12-01T23:32:35Z\n"
+      },
+      {
+        "name": "restore_exit_code.txt",
+        "text": "0\n"
+      }
+    ],
+    "fault_before_epoch": 1796167734,
+    "fault_after_epoch": 1796167734,
+    "restore_before_epoch": 1796167955,
+    "restore_after_epoch": 1796167955
+  },
+  {
+    "directory": "S02-EXDObvQr",
+    "files": [
+      {
+        "name": "baseline.txt",
+        "text": "PASS: LAB-R1 eth1 UP and OSPF FULL.\nPASS: LAB-R2 eth1 UP and OSPF FULL.\nPING 10.0.12.2 (10.0.12.2): 56 data bytes\n64 bytes from 10.0.12.2: seq=0 ttl=64 time=0.210 ms\n64 bytes from 10.0.12.2: seq=1 ttl=64 time=0.110 ms\n64 bytes from 10.0.12.2: seq=2 ttl=64 time=0.111 ms\n\n--- 10.0.12.2 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.110/0.143/0.210 ms\n\n"
+      },
+      {
+        "name": "fault_after_utc.txt",
+        "text": "2026-12-01T23:38:48Z\n"
+      },
+      {
+        "name": "fault_before_utc.txt",
+        "text": "2026-12-01T23:38:47Z\n"
+      },
+      {
+        "name": "fault_exit_code.txt",
+        "text": "0\n"
+      },
+      {
+        "name": "r1_during_fault.txt",
+        "text": "Interface eth1 is up, line protocol is up\n  Link ups:       2    last: 2026/12/01 23:32:35.43\n  Link downs:     4    last: 2026/12/01 23:32:35.43\n  Total Carrier Changes: 6\n  vrf: default\n  index 25 metric 0 mtu 9500 speed 10000 txqlen 0\n  flags: <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  MPLS  Not specified by CLI\n  Multicast config is Not specified by CLI\n  Shutdown config is Not specified by CLI\n  Type: Ethernet\n  HWaddr: aa:c1:ab:71:35:71\n  inet 10.0.12.1/30\n  inet6 fe80::a8c1:abff:fe71:3571/64\n  Interface Type VETH\n  Interface Slave Type None\n  protodown: off \n  Parent ifindex: 24\n\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n\n"
+      },
+      {
+        "name": "r1_interface_after_fault.txt",
+        "text": "Interface eth1 is up, line protocol is up\n  Link ups:       2    last: 2026/12/01 23:32:35.43\n  Link downs:     4    last: 2026/12/01 23:32:35.43\n  Total Carrier Changes: 6\n  vrf: default\n  index 25 metric 0 mtu 9500 speed 10000 txqlen 0\n  flags: <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  MPLS  Not specified by CLI\n  Multicast config is Not specified by CLI\n  Shutdown config is Not specified by CLI\n  Type: Ethernet\n  HWaddr: aa:c1:ab:71:35:71\n  inet 10.0.12.1/30\n  inet6 fe80::a8c1:abff:fe71:3571/64\n  Interface Type VETH\n  Interface Slave Type None\n  protodown: off \n  Parent ifindex: 24\n"
+      },
+      {
+        "name": "r2_during_fault.txt",
+        "text": "Interface eth1 is up, line protocol is up\n  Link ups:       2    last: 2026/12/01 23:32:35.43\n  Link downs:     2    last: 2026/12/01 23:28:54.10\n  Total Carrier Changes: 6\n  vrf: default\n  index 24 metric 0 mtu 9500 speed 10000 txqlen 0\n  flags: <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  MPLS  Not specified by CLI\n  Multicast config is Not specified by CLI\n  Shutdown config is Not specified by CLI\n  Type: Ethernet\n  HWaddr: aa:c1:ab:f8:f7:47\n  inet 10.0.12.2/30\n  inet6 fe80::a8c1:abff:fef8:f747/64\n  Interface Type VETH\n  Interface Slave Type None\n  protodown: off \n  Parent ifindex: 25\n\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n\n"
+      },
+      {
+        "name": "restore_after_utc.txt",
+        "text": "2026-12-01T23:43:16Z\n"
+      },
+      {
+        "name": "restore_before_utc.txt",
+        "text": "2026-12-01T23:43:16Z\n"
+      },
+      {
+        "name": "restore_exit_code.txt",
+        "text": "0\n"
+      }
+    ],
+    "fault_before_epoch": 1796168327,
+    "fault_after_epoch": 1796168328,
+    "restore_before_epoch": 1796168596,
+    "restore_after_epoch": 1796168596
+  },
+  {
+    "directory": "S03-tCfcWKWP",
+    "files": [
+      {
+        "name": "fault_after_utc.txt",
+        "text": "2026-12-02T00:00:18Z\n"
+      },
+      {
+        "name": "fault_before_utc.txt",
+        "text": "2026-12-02T00:00:17Z\n"
+      },
+      {
+        "name": "fault_exit_code.txt",
+        "text": "0\n"
+      },
+      {
+        "name": "host_during_fault.txt",
+        "text": "172.20.20.1 : [0], 64 bytes, 0.074 ms (0.074 avg, 0% loss)\n172.20.20.1 : [1], 64 bytes, 0.097 ms (0.086 avg, 0% loss)\n\n172.20.20.1 : xmt/rcv/%loss = 2/2/0%, min/avg/max = 0.074/0.086/0.097\n"
+      },
+      {
+        "name": "restore_after_utc.txt",
+        "text": "2026-12-02T00:03:45Z\n"
+      },
+      {
+        "name": "restore_before_utc.txt",
+        "text": "2026-12-02T00:03:44Z\n"
+      },
+      {
+        "name": "restore_exit_code.txt",
+        "text": "0\n"
+      }
+    ],
+    "fault_before_epoch": 1796169617,
+    "fault_after_epoch": 1796169618,
+    "restore_before_epoch": 1796169824,
+    "restore_after_epoch": 1796169825
+  }
+]

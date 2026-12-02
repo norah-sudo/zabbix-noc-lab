@@ -1,0 +1,53 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "config/monitoring-export.yaml",
+      "sha256": "a11326e8bd9680e3d13fbe83638f5cb8beeac6484292855bfc948641de266d71"
+    },
+    {
+      "path": "evidence/README.md",
+      "sha256": "53bbe0bd99bcdd240b295c44b4fdea4c3fea1e13ec350edccc9d1ea46329baaa"
+    },
+    {
+      "path": "evidence/drill-records.json",
+      "sha256": "d013c1782d79205f52dea513a44dda79b4ab67c17cf471b43c6b2101e5f36dd1"
+    },
+    {
+      "path": "evidence/measurements.csv",
+      "sha256": "d638da706c76d2856c2a3d0735b736bf1dd031259bcfdce6fabf113034bb3304"
+    },
+    {
+      "path": "evidence/measurements.json",
+      "sha256": "d7b5e496d327f9192661df9f709e126efaad0347c1fead180a1cea340f190938"
+    },
+    {
+      "path": "evidence/observations.json",
+      "sha256": "59b99ea0cee2fa1389081c7b90b146f95464b27cc8802668f49a7af611b6e75b"
+    },
+    {
+      "path": "evidence/problem-events.json",
+      "sha256": "c638b9f47204c09f6b12b38de86dc9c2e3e570fc98a242b0f337e2acbb9efaa8"
+    },
+    {
+      "path": "evidence/source-metadata.json",
+      "sha256": "1224a7c1f814d1cd543b5e17bae208a786dc04db8f679e22678ed77443ec1065"
+    },
+    {
+      "path": "evidence/trigger-snapshot.json",
+      "sha256": "78e2cf71dfd4c47f4b49b2bfb173a0de11ac031e250a5d2545dfea916f701293"
+    },
+    {
+      "path": "screenshots/S01-retest-recovery.webp",
+      "sha256": "1d5cd40f714cedd6926fbffd022e5a57fdff998648fd286321d040c00e895801"
+    },
+    {
+      "path": "screenshots/S02-recovery.webp",
+      "sha256": "76775981eb3b9dd3451cad7892d3cffc25f2afac5ec0478971a5ecc7dda14cde"
+    },
+    {
+      "path": "screenshots/S03-recovery.webp",
+      "sha256": "d29897386a472762c0f1d2960f54c08c7119c6acf22fc8fd7291111a44064e37"
+    }
+  ]
+}

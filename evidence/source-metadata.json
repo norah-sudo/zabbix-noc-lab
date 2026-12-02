@@ -1,0 +1,26 @@
+{
+  "source_archive": "evidence-fcu2azvp.zip",
+  "source_archive_sha256": "fd06b303c629590f28200b7b8936dca217c10c8d1f7eb6bef348734800a1f18a",
+  "exported_at_utc": "2026-12-02T00:10:01+00:00",
+  "window_from_utc": "2026-12-01T22:57:47+00:00",
+  "window_till_utc": "2026-12-02T00:10:01+00:00",
+  "source_file_hashes_verified": true,
+  "source_manifest_warnings": [],
+  "history_rows": 1635,
+  "history_by_type": {
+    "float": 288,
+    "unsigned": 768,
+    "text": 579
+  },
+  "problem_events": 9,
+  "recovery_events": 9,
+  "scenario_types": 3,
+  "controlled_runs_including_retest": 4,
+  "publication_transformations": [
+    "Removed Zabbix administrator user IDs and account/profile fields from event updates.",
+    "Replaced numeric host/item IDs with technical host names and item keys in observations.",
+    "Kept observation values, observation times and event times from the supplied export.",
+    "Retained synthetic lab interface MAC addresses and private lab IP addresses in raw command output.",
+    "Published drill text files and their timestamps; excluded private keys, .env and the database volume."
+  ]
+}

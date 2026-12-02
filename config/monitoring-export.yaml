@@ -1,0 +1,447 @@
+zabbix_export:
+  version: '7.0'
+  host_groups:
+    - uuid: ac21d74103b6456db2220555c0ef8f76
+      name: 'Network Lab'
+  hosts:
+    - host: LAB-R1
+      name: 'R1 - FRRouting'
+      description: 'Containerlab router management reachability. The interface address supports ICMP simple checks; no agent is installed by this tool. Interface and OSPF monitoring are separate stages.'
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: 'Network Lab'
+      interfaces:
+        - ip: 172.20.20.5
+          interface_ref: if1
+      items:
+        - name: 'eth1 operational state'
+          type: DEPENDENT
+          key: lab.if.eth1.up
+          delay: '0'
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC interface state'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var text = value.replace(/\r/g, '');
+                  var match = /^Interface\s+eth1\s+is\s+(administratively down|up|down)(?:,\s+line protocol is\s+(up|down))?\s*$/im.exec(text);
+                  if (!match) { throw 'Unrecognized eth1 interface evidence'; }
+                  var state = match[1].toLowerCase();
+                  if (state === 'up' && !match[2]) { throw 'UP interface has no line-protocol evidence'; }
+                  return state === 'up' && match[2].toLowerCase() === 'up' ? 1 : 0;
+          master_item:
+            key: 'ssh.run[noc_eth1]'
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+          triggers:
+            - expression: 'max(/LAB-R1/lab.if.eth1.up,#2)=0 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'min(/LAB-R1/lab.if.eth1.up,#2)=1 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0'
+              name: 'NOC: eth1 data-plane interface down'
+              priority: HIGH
+              dependencies:
+                - name: 'NOC: collection data missing or stale'
+                  expression: 'nodata(/LAB-R1/lab.if.eth1.up,90s)=1 or nodata(/LAB-R1/lab.ospf.eth1.full,90s)=1'
+              tags:
+                - tag: project
+                  value: zabbix-noc-lab
+                - tag: scope
+                  value: lab
+        - name: 'OSPF neighbor on eth1'
+          type: DEPENDENT
+          key: lab.ospf.eth1.full
+          delay: '0'
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC OSPF state'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var expected = "2.2.2.2";
+                  var lines = value.replace(/\r/g, '').split('\n');
+                  var header = -1;
+                  for (var i = 0; i < lines.length; i++) {
+                      if (lines[i].indexOf('Neighbor ID') >= 0 && lines[i].indexOf('State') >= 0) {
+                          header = i;
+                          break;
+                      }
+                  }
+                  if (header < 0) { throw 'Unrecognized OSPF neighbor evidence'; }
+                  var full = false;
+                  var states = ['down', 'attempt', 'init', '2-way', 'exstart', 'exchange', 'loading', 'full'];
+                  for (var j = header + 1; j < lines.length; j++) {
+                      var line = lines[j].replace(/^\s+|\s+$/g, '');
+                      if (!line) { continue; }
+                      var cols = line.split(/\s+/);
+                      if (cols.length < 7 || !/^\d+\.\d+\.\d+\.\d+$/.test(cols[0])) {
+                          throw 'Malformed OSPF neighbor row';
+                      }
+                      var state = cols[2].split('/')[0].toLowerCase();
+                      if (states.indexOf(state) < 0) { throw 'Unrecognized OSPF neighbor state'; }
+                      if (cols[0] === expected && cols[6].split(':')[0] === 'eth1' && state === 'full') {
+                          full = true;
+                      }
+                  }
+                  return full ? 1 : 0;
+          master_item:
+            key: 'ssh.run[noc_ospf]'
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+        - name: 'eth1 - raw SSH evidence'
+          type: SSH
+          key: 'ssh.run[noc_eth1]'
+          delay: 30s
+          history: 1d
+          value_type: TEXT
+          trends: '0'
+          params: 'show interface eth1'
+          authtype: PUBLIC_KEY
+          username: collector
+          publickey: collector_ed25519.pub
+          privatekey: collector_ed25519
+          interface_ref: if1
+          timeout: 5s
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+        - name: 'OSPF - raw SSH evidence'
+          type: SSH
+          key: 'ssh.run[noc_ospf]'
+          delay: 30s
+          history: 1d
+          value_type: TEXT
+          trends: '0'
+          params: 'show ip ospf neighbor'
+          authtype: PUBLIC_KEY
+          username: collector
+          publickey: collector_ed25519.pub
+          privatekey: collector_ed25519
+          interface_ref: if1
+          timeout: 5s
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: role
+          value: router
+      inventory_mode: DISABLED
+      valuemaps:
+        - name: 'NOC interface state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+        - name: 'NOC OSPF state'
+          mappings:
+            - value: '0'
+              newvalue: 'Not FULL'
+            - value: '1'
+              newvalue: FULL
+    - host: LAB-R2
+      name: 'R2 - FRRouting'
+      description: 'Containerlab router management reachability. The interface address supports ICMP simple checks; no agent is installed by this tool. Interface and OSPF monitoring are separate stages.'
+      templates:
+        - name: 'ICMP Ping'
+      groups:
+        - name: 'Network Lab'
+      interfaces:
+        - ip: 172.20.20.6
+          interface_ref: if1
+      items:
+        - name: 'eth1 operational state'
+          type: DEPENDENT
+          key: lab.if.eth1.up
+          delay: '0'
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC interface state'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var text = value.replace(/\r/g, '');
+                  var match = /^Interface\s+eth1\s+is\s+(administratively down|up|down)(?:,\s+line protocol is\s+(up|down))?\s*$/im.exec(text);
+                  if (!match) { throw 'Unrecognized eth1 interface evidence'; }
+                  var state = match[1].toLowerCase();
+                  if (state === 'up' && !match[2]) { throw 'UP interface has no line-protocol evidence'; }
+                  return state === 'up' && match[2].toLowerCase() === 'up' ? 1 : 0;
+          master_item:
+            key: 'ssh.run[noc_eth1]'
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+          triggers:
+            - expression: 'max(/LAB-R2/lab.if.eth1.up,#2)=0 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'min(/LAB-R2/lab.if.eth1.up,#2)=1 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0'
+              name: 'NOC: eth1 data-plane interface down'
+              priority: HIGH
+              dependencies:
+                - name: 'NOC: collection data missing or stale'
+                  expression: 'nodata(/LAB-R2/lab.if.eth1.up,90s)=1 or nodata(/LAB-R2/lab.ospf.eth1.full,90s)=1'
+              tags:
+                - tag: project
+                  value: zabbix-noc-lab
+                - tag: scope
+                  value: lab
+        - name: 'OSPF neighbor on eth1'
+          type: DEPENDENT
+          key: lab.ospf.eth1.full
+          delay: '0'
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC OSPF state'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var expected = "1.1.1.1";
+                  var lines = value.replace(/\r/g, '').split('\n');
+                  var header = -1;
+                  for (var i = 0; i < lines.length; i++) {
+                      if (lines[i].indexOf('Neighbor ID') >= 0 && lines[i].indexOf('State') >= 0) {
+                          header = i;
+                          break;
+                      }
+                  }
+                  if (header < 0) { throw 'Unrecognized OSPF neighbor evidence'; }
+                  var full = false;
+                  var states = ['down', 'attempt', 'init', '2-way', 'exstart', 'exchange', 'loading', 'full'];
+                  for (var j = header + 1; j < lines.length; j++) {
+                      var line = lines[j].replace(/^\s+|\s+$/g, '');
+                      if (!line) { continue; }
+                      var cols = line.split(/\s+/);
+                      if (cols.length < 7 || !/^\d+\.\d+\.\d+\.\d+$/.test(cols[0])) {
+                          throw 'Malformed OSPF neighbor row';
+                      }
+                      var state = cols[2].split('/')[0].toLowerCase();
+                      if (states.indexOf(state) < 0) { throw 'Unrecognized OSPF neighbor state'; }
+                      if (cols[0] === expected && cols[6].split(':')[0] === 'eth1' && state === 'full') {
+                          full = true;
+                      }
+                  }
+                  return full ? 1 : 0;
+          master_item:
+            key: 'ssh.run[noc_ospf]'
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+        - name: 'eth1 - raw SSH evidence'
+          type: SSH
+          key: 'ssh.run[noc_eth1]'
+          delay: 30s
+          history: 1d
+          value_type: TEXT
+          trends: '0'
+          params: 'show interface eth1'
+          authtype: PUBLIC_KEY
+          username: collector
+          publickey: collector_ed25519.pub
+          privatekey: collector_ed25519
+          interface_ref: if1
+          timeout: 5s
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+        - name: 'OSPF - raw SSH evidence'
+          type: SSH
+          key: 'ssh.run[noc_ospf]'
+          delay: 30s
+          history: 1d
+          value_type: TEXT
+          trends: '0'
+          params: 'show ip ospf neighbor'
+          authtype: PUBLIC_KEY
+          username: collector
+          publickey: collector_ed25519.pub
+          privatekey: collector_ed25519
+          interface_ref: if1
+          timeout: 5s
+          tags:
+            - tag: component
+              value: network
+            - tag: project
+              value: zabbix-noc-lab
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: role
+          value: router
+      inventory_mode: DISABLED
+      valuemaps:
+        - name: 'NOC interface state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+        - name: 'NOC OSPF state'
+          mappings:
+            - value: '0'
+              newvalue: 'Not FULL'
+            - value: '1'
+              newvalue: FULL
+    - host: LAB-SERVICE
+      name: 'WSL - NOC HTTP Service'
+      description: 'Small HTTP listener on the WSL Containerlab bridge gateway. Native ICMP and TCP service checks; no Zabbix agent is used.'
+      groups:
+        - name: 'Network Lab'
+      interfaces:
+        - ip: 172.20.20.1
+          interface_ref: if1
+      items:
+        - name: 'ICMP reachability'
+          type: SIMPLE
+          key: icmpping
+          delay: 30s
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC service state'
+          interface_ref: if1
+          tags:
+            - tag: component
+              value: service
+            - tag: project
+              value: zabbix-noc-lab
+          triggers:
+            - expression: 'max(/LAB-SERVICE/icmpping,#2)=0 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'min(/LAB-SERVICE/icmpping,#2)=1 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0'
+              name: 'NOC: service host unreachable'
+              priority: HIGH
+              dependencies:
+                - name: 'NOC: service monitoring data missing or stale'
+                  expression: 'nodata(/LAB-SERVICE/icmpping,90s)=1 or nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=1'
+              tags:
+                - tag: component
+                  value: service
+                - tag: project
+                  value: zabbix-noc-lab
+        - name: 'HTTP listener on TCP/18080'
+          type: SIMPLE
+          key: 'net.tcp.service[http,,18080]'
+          delay: 30s
+          history: 7d
+          trends: '0'
+          valuemap:
+            name: 'NOC service state'
+          interface_ref: if1
+          tags:
+            - tag: component
+              value: service
+            - tag: project
+              value: zabbix-noc-lab
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: role
+          value: lab-service
+      inventory_mode: DISABLED
+      valuemaps:
+        - name: 'NOC service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+  triggers:
+    - expression: 'nodata(/LAB-R1/lab.if.eth1.up,90s)=1 or nodata(/LAB-R1/lab.ospf.eth1.full,90s)=1'
+      name: 'NOC: collection data missing or stale'
+      priority: WARNING
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: scope
+          value: lab
+    - expression: 'nodata(/LAB-R2/lab.if.eth1.up,90s)=1 or nodata(/LAB-R2/lab.ospf.eth1.full,90s)=1'
+      name: 'NOC: collection data missing or stale'
+      priority: WARNING
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: scope
+          value: lab
+    - expression: 'max(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=0 and count(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=2 and min(/LAB-SERVICE/icmpping,#2)=1 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0 and nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=0'
+      recovery_mode: RECOVERY_EXPRESSION
+      recovery_expression: 'min(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=1 and count(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=2 and nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=0'
+      name: 'NOC: HTTP listener down while host is reachable'
+      priority: AVERAGE
+      dependencies:
+        - name: 'NOC: service host unreachable'
+          expression: 'max(/LAB-SERVICE/icmpping,#2)=0 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0'
+          recovery_expression: 'min(/LAB-SERVICE/icmpping,#2)=1 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0'
+        - name: 'NOC: service monitoring data missing or stale'
+          expression: 'nodata(/LAB-SERVICE/icmpping,90s)=1 or nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=1'
+      tags:
+        - tag: component
+          value: service
+        - tag: project
+          value: zabbix-noc-lab
+    - expression: 'max(/LAB-R1/lab.ospf.eth1.full,#2)=0 and count(/LAB-R1/lab.ospf.eth1.full,#2)=2 and min(/LAB-R1/lab.if.eth1.up,120s)=1 and count(/LAB-R1/lab.if.eth1.up,120s)>=4 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0 and nodata(/LAB-R1/lab.ospf.eth1.full,90s)=0'
+      recovery_mode: RECOVERY_EXPRESSION
+      recovery_expression: 'min(/LAB-R1/lab.ospf.eth1.full,#2)=1 and count(/LAB-R1/lab.ospf.eth1.full,#2)=2 and nodata(/LAB-R1/lab.ospf.eth1.full,90s)=0'
+      name: 'NOC: OSPF not FULL while eth1 is up'
+      priority: AVERAGE
+      dependencies:
+        - name: 'NOC: collection data missing or stale'
+          expression: 'nodata(/LAB-R1/lab.if.eth1.up,90s)=1 or nodata(/LAB-R1/lab.ospf.eth1.full,90s)=1'
+        - name: 'NOC: eth1 data-plane interface down'
+          expression: 'max(/LAB-R1/lab.if.eth1.up,#2)=0 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0'
+          recovery_expression: 'min(/LAB-R1/lab.if.eth1.up,#2)=1 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0'
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: scope
+          value: lab
+    - expression: 'max(/LAB-R2/lab.ospf.eth1.full,#2)=0 and count(/LAB-R2/lab.ospf.eth1.full,#2)=2 and min(/LAB-R2/lab.if.eth1.up,120s)=1 and count(/LAB-R2/lab.if.eth1.up,120s)>=4 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0 and nodata(/LAB-R2/lab.ospf.eth1.full,90s)=0'
+      recovery_mode: RECOVERY_EXPRESSION
+      recovery_expression: 'min(/LAB-R2/lab.ospf.eth1.full,#2)=1 and count(/LAB-R2/lab.ospf.eth1.full,#2)=2 and nodata(/LAB-R2/lab.ospf.eth1.full,90s)=0'
+      name: 'NOC: OSPF not FULL while eth1 is up'
+      priority: AVERAGE
+      dependencies:
+        - name: 'NOC: collection data missing or stale'
+          expression: 'nodata(/LAB-R2/lab.if.eth1.up,90s)=1 or nodata(/LAB-R2/lab.ospf.eth1.full,90s)=1'
+        - name: 'NOC: eth1 data-plane interface down'
+          expression: 'max(/LAB-R2/lab.if.eth1.up,#2)=0 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0'
+          recovery_expression: 'min(/LAB-R2/lab.if.eth1.up,#2)=1 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0'
+      tags:
+        - tag: project
+          value: zabbix-noc-lab
+        - tag: scope
+          value: lab
+    - expression: 'nodata(/LAB-SERVICE/icmpping,90s)=1 or nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=1'
+      name: 'NOC: service monitoring data missing or stale'
+      priority: WARNING
+      tags:
+        - tag: component
+          value: service
+        - tag: project
+          value: zabbix-noc-lab

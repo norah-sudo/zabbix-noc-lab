@@ -1,0 +1,312 @@
+[
+  {
+    "triggerid": "25227",
+    "description": "ICMP Ping: Unavailable by ICMP ping",
+    "expression": "max(/LAB-R1/icmpping,#3)=0",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "4",
+    "value": "0",
+    "status": "0",
+    "dependencies": [],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25228",
+    "description": "ICMP Ping: High ICMP ping loss",
+    "expression": "min(/LAB-R1/icmppingloss,5m)>20 and min(/LAB-R1/icmppingloss,5m)<100",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25227"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25229",
+    "description": "ICMP Ping: High ICMP ping response time",
+    "expression": "avg(/LAB-R1/icmppingsec,5m)>0.15",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25227"
+      },
+      {
+        "triggerid": "25228"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25230",
+    "description": "ICMP Ping: Unavailable by ICMP ping",
+    "expression": "max(/LAB-R2/icmpping,#3)=0",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "4",
+    "value": "0",
+    "status": "0",
+    "dependencies": [],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25231",
+    "description": "ICMP Ping: High ICMP ping loss",
+    "expression": "min(/LAB-R2/icmppingloss,5m)>20 and min(/LAB-R2/icmppingloss,5m)<100",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25230"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25232",
+    "description": "ICMP Ping: High ICMP ping response time",
+    "expression": "avg(/LAB-R2/icmppingsec,5m)>0.15",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25230"
+      },
+      {
+        "triggerid": "25231"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25233",
+    "description": "NOC: collection data missing or stale",
+    "expression": "nodata(/LAB-R1/lab.if.eth1.up,90s)=1 or nodata(/LAB-R1/lab.ospf.eth1.full,90s)=1",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25234",
+    "description": "NOC: eth1 data-plane interface down",
+    "expression": "max(/LAB-R1/lab.if.eth1.up,#2)=0 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0",
+    "recovery_expression": "min(/LAB-R1/lab.if.eth1.up,#2)=1 and count(/LAB-R1/lab.if.eth1.up,#2)=2 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0",
+    "recovery_mode": "1",
+    "priority": "4",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25233"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25235",
+    "description": "NOC: OSPF not FULL while eth1 is up",
+    "expression": "max(/LAB-R1/lab.ospf.eth1.full,#2)=0 and count(/LAB-R1/lab.ospf.eth1.full,#2)=2 and min(/LAB-R1/lab.if.eth1.up,120s)=1 and count(/LAB-R1/lab.if.eth1.up,120s)>=4 and nodata(/LAB-R1/lab.if.eth1.up,90s)=0 and nodata(/LAB-R1/lab.ospf.eth1.full,90s)=0",
+    "recovery_expression": "min(/LAB-R1/lab.ospf.eth1.full,#2)=1 and count(/LAB-R1/lab.ospf.eth1.full,#2)=2 and nodata(/LAB-R1/lab.ospf.eth1.full,90s)=0",
+    "recovery_mode": "1",
+    "priority": "3",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25233"
+      },
+      {
+        "triggerid": "25234"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10683",
+        "host": "LAB-R1"
+      }
+    ]
+  },
+  {
+    "triggerid": "25236",
+    "description": "NOC: collection data missing or stale",
+    "expression": "nodata(/LAB-R2/lab.if.eth1.up,90s)=1 or nodata(/LAB-R2/lab.ospf.eth1.full,90s)=1",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25237",
+    "description": "NOC: eth1 data-plane interface down",
+    "expression": "max(/LAB-R2/lab.if.eth1.up,#2)=0 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0",
+    "recovery_expression": "min(/LAB-R2/lab.if.eth1.up,#2)=1 and count(/LAB-R2/lab.if.eth1.up,#2)=2 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0",
+    "recovery_mode": "1",
+    "priority": "4",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25236"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25238",
+    "description": "NOC: OSPF not FULL while eth1 is up",
+    "expression": "max(/LAB-R2/lab.ospf.eth1.full,#2)=0 and count(/LAB-R2/lab.ospf.eth1.full,#2)=2 and min(/LAB-R2/lab.if.eth1.up,120s)=1 and count(/LAB-R2/lab.if.eth1.up,120s)>=4 and nodata(/LAB-R2/lab.if.eth1.up,90s)=0 and nodata(/LAB-R2/lab.ospf.eth1.full,90s)=0",
+    "recovery_expression": "min(/LAB-R2/lab.ospf.eth1.full,#2)=1 and count(/LAB-R2/lab.ospf.eth1.full,#2)=2 and nodata(/LAB-R2/lab.ospf.eth1.full,90s)=0",
+    "recovery_mode": "1",
+    "priority": "3",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25236"
+      },
+      {
+        "triggerid": "25237"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10684",
+        "host": "LAB-R2"
+      }
+    ]
+  },
+  {
+    "triggerid": "25239",
+    "description": "NOC: service monitoring data missing or stale",
+    "expression": "nodata(/LAB-SERVICE/icmpping,90s)=1 or nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=1",
+    "recovery_expression": "",
+    "recovery_mode": "0",
+    "priority": "2",
+    "value": "0",
+    "status": "0",
+    "dependencies": [],
+    "hosts": [
+      {
+        "hostid": "10685",
+        "host": "LAB-SERVICE"
+      }
+    ]
+  },
+  {
+    "triggerid": "25240",
+    "description": "NOC: service host unreachable",
+    "expression": "max(/LAB-SERVICE/icmpping,#2)=0 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0",
+    "recovery_expression": "min(/LAB-SERVICE/icmpping,#2)=1 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0",
+    "recovery_mode": "1",
+    "priority": "4",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25239"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10685",
+        "host": "LAB-SERVICE"
+      }
+    ]
+  },
+  {
+    "triggerid": "25241",
+    "description": "NOC: HTTP listener down while host is reachable",
+    "expression": "max(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=0 and count(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=2 and min(/LAB-SERVICE/icmpping,#2)=1 and count(/LAB-SERVICE/icmpping,#2)=2 and nodata(/LAB-SERVICE/icmpping,90s)=0 and nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=0",
+    "recovery_expression": "min(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=1 and count(/LAB-SERVICE/net.tcp.service[http,,18080],#2)=2 and nodata(/LAB-SERVICE/net.tcp.service[http,,18080],90s)=0",
+    "recovery_mode": "1",
+    "priority": "3",
+    "value": "0",
+    "status": "0",
+    "dependencies": [
+      {
+        "triggerid": "25239"
+      },
+      {
+        "triggerid": "25240"
+      }
+    ],
+    "hosts": [
+      {
+        "hostid": "10685",
+        "host": "LAB-SERVICE"
+      }
+    ]
+  }
+]
